@@ -143,7 +143,26 @@ section {
 .hero-tagline {
   font-size: 1.2rem;
   color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.hero-footnote {
+  color: var(--accent);
+  font-weight: 700;
+  cursor: help;
+}
+
+.hero-footnote-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
   margin-bottom: 32px;
+  font-style: italic;
+}
+
+.hero-footnote-text a {
+  color: var(--accent);
+  font-weight: 600;
+  font-style: normal;
 }
 
 .hero-socials {
