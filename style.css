@@ -616,6 +616,35 @@ section {
   border-color: var(--accent-dim);
 }
 
+.music-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.music-toggle:hover,
+.music-toggle.playing {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.music-toggle.playing {
+  animation: pulse-music 2s ease-in-out infinite;
+}
+
+@keyframes pulse-music {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(126, 231, 135, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(126, 231, 135, 0); }
+}
+
 /* ======================== BLOG ======================== */
 #blog {
   background: var(--bg-secondary);

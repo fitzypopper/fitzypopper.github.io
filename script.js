@@ -756,8 +756,30 @@ confettiStyle.textContent = `
 `;
 document.head.appendChild(confettiStyle);
 
+// ======================== MUSIC ========================
+function initMusic() {
+  const btn = document.getElementById('music-toggle');
+  const audio = document.getElementById('bg-music');
+  if (!btn || !audio) return;
+
+  let playing = false;
+
+  btn.addEventListener('click', () => {
+    if (playing) {
+      audio.pause();
+      btn.classList.remove('playing');
+    } else {
+      audio.volume = 0.3;
+      audio.play();
+      btn.classList.add('playing');
+    }
+    playing = !playing;
+  });
+}
+
 // ======================== INIT ========================
 document.addEventListener('DOMContentLoaded', () => {
+  initMusic();
   initNav();
   initScrollNav();
   initSkillBars();

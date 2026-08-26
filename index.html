@@ -24,6 +24,9 @@
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
       </button>
+      <button class="music-toggle" id="music-toggle" aria-label="Toggle music">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg>
+      </button>
       <button class="nav-toggle" aria-label="Toggle menu">
         <span></span><span></span><span></span>
       </button>
@@ -338,6 +341,10 @@
     <p>&copy; 2026 fitzypopper</p>
     <p class="footer-footnote">*I have created and maintain my own Debian-based OS distro, <a href="https://fitzypopper.dpdns.org/IkeaOS/" target="_blank" rel="noopener">IkeaOS</a>.</p>
   </footer>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="aria-math.mp3" type="audio/mpeg" />
+  </audio>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="script.js"></script>
