@@ -762,18 +762,49 @@ function initMusic() {
   const audio = document.getElementById('bg-music');
   if (!btn || !audio) return;
 
-  let playing = false;
+  const MUTED_KEY = 'aria_math_muted';
+  const wasMuted = localStorage.getItem(MUTED_KEY) === 'true';
+
+  audio.volume = 0.3;
+
+  const iconPlay = btn.querySelector('.icon-play');
+  const iconMute = btn.querySelector('.icon-mute');
+
+  function setIcon(muted) {
+    if (iconPlay) iconPlay.style.display = muted ? 'none' : '';
+    if (iconMute) iconMute.style.display = muted ? '' : 'none';
+  }
+
+  if (!wasMuted) {
+    audio.muted = false;
+    audio.play().catch(() => {
+      const unlock = () => {
+        audio.muted = false;
+        audio.play().catch(() => {});
+        document.removeEventListener('click', unlock);
+        document.removeEventListener('keydown', unlock);
+      };
+      document.addEventListener('click', unlock);
+      document.addEventListener('keydown', unlock);
+    });
+    btn.classList.add('playing');
+    setIcon(false);
+  } else {
+    audio.muted = true;
+    btn.classList.remove('playing');
+    setIcon(true);
+  }
 
   btn.addEventListener('click', () => {
-    if (playing) {
-      audio.pause();
-      btn.classList.remove('playing');
-    } else {
-      audio.volume = 0.3;
-      audio.play();
-      btn.classList.add('playing');
+    const willMute = !audio.muted;
+    audio.muted = willMute;
+    localStorage.setItem(MUTED_KEY, willMute);
+    btn.classList.toggle('playing', !willMute);
+    setIcon(willMute);
+
+    if (!willMute) {
+      audio.play().catch(() => {});
     }
-    playing = !playing;
   });
 }
 

@@ -171,6 +171,50 @@ section {
   transform: translateY(-2px);
 }
 
+/* ======================== 3D AVATAR ======================== */
+.hero-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 16px;
+  perspective: 600px;
+}
+
+.cube-scene {
+  width: 120px;
+  height: 120px;
+  perspective: 600px;
+}
+
+.cube {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: cube-spin 8s linear infinite;
+}
+
+.cube-face {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  background-image: url('profile.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 2px solid var(--accent-dim);
+  border-radius: 8px;
+  backface-visibility: visible;
+}
+
+.cube-front  { transform: rotateY(0deg)   translateZ(60px); }
+.cube-back   { transform: rotateY(180deg) translateZ(60px); }
+.cube-left   { transform: rotateY(-90deg) translateZ(60px); }
+.cube-right  { transform: rotateY(90deg)  translateZ(60px); }
+
+@keyframes cube-spin {
+  from { transform: rotateY(0deg) rotateX(10deg); }
+  to   { transform: rotateY(360deg) rotateX(10deg); }
+}
+
 /* ======================== ABOUT ======================== */
 #about {
   background: var(--bg-secondary);
