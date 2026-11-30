@@ -4,26 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - fitzypopper</title>
-  <meta name="description" content="This page doesn't exist. Yet. Maybe it's a secret project.">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="This page does not exist. Yet. Maybe it is a secret project.">
+  <meta name="theme-color" content="#0a0a0a">
   <style>
     :root {
-      --bg: #0d1117;
-      --text: #e6edf3;
-      --accent: #7ee787;
-      --border: #30363d;
+      --bg: #0a0a0a;
+      --bg-secondary: #0f0f0f;
+      --text: #d4d0c8;
+      --muted: #7a756b;
+      --accent: #d79921;
+      --accent-dim: #7a5c12;
+      --border: #1f1f1f;
+      --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--font-mono);
       background: var(--bg);
       color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      text-align: center;
+      text-align: left;
       overflow: hidden;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
     .skip-link {
       position: absolute;
@@ -33,40 +41,56 @@
       background: var(--accent);
       color: var(--bg);
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 0;
       font-weight: 700;
     }
     .skip-link:focus { top: 12px; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .container { padding: 40px; }
+    .container { padding: 40px; max-width: 640px; width: 100%; }
+    .prompt {
+      color: var(--accent);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .prompt::before { content: "$ "; color: var(--accent); font-weight: 700; }
     .code {
-      font-size: clamp(6rem, 15vw, 12rem);
-      font-weight: 800;
+      font-size: clamp(4rem, 12vw, 8rem);
+      font-weight: 700;
       color: var(--accent);
       line-height: 1;
       letter-spacing: -0.04em;
       animation: glitch 3s infinite;
     }
+    .code::before { content: "[ "; color: var(--accent-dim); font-weight: 700; }
+    .code::after  { content: " ]"; color: var(--accent-dim); font-weight: 700; }
     .msg {
-      font-size: 1.3rem;
-      color: #8b949e;
-      margin: 24px 0 40px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 14px 32px;
-      background: var(--accent);
-      color: var(--bg);
-      font-weight: 600;
-      border-radius: 10px;
-      text-decoration: none;
       font-size: 1rem;
-      transition: transform 0.2s, box-shadow 0.2s;
+      color: var(--muted);
+      margin: 24px 0 36px;
+      line-height: 1.65;
     }
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 20px rgba(126, 231, 135, 0.3);
+    .msg::before { content: "-> "; color: var(--accent); font-weight: 700; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent-dim);
+      border-radius: 0;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
+    .btn::before { content: "> "; color: var(--accent); font-weight: 700; }
+    .btn:hover { border-color: var(--accent-dim); background: #161616; color: var(--text); }
     @keyframes glitch {
       0%, 90%, 100% { transform: none; }
       92% { transform: translate(-4px, 2px) skewX(-2deg); }
@@ -83,8 +107,9 @@
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <main id="main" class="container">
+    <p class="prompt">curl -I fitzypopper.dpdns.org/this-page</p>
     <div class="code">404</div>
-    <p class="msg">This page doesn't exist. Yet. Maybe it's a secret project.</p>
+    <p class="msg">This page does not exist. Yet. Maybe it is a secret project.</p>
     <nav aria-label="404 navigation"><a href="/" class="btn">Go Home</a></nav>
   </main>
 </body>
