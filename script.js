@@ -947,10 +947,8 @@ confettiStyle.textContent = `
       opacity: 0;
     }
   }
-  .power-user .section-title::after {
-    content: ' [PRO]';
-    color: var(--accent);
-    font-size: 0.5em;
+  .power-user .section-title::before {
+    content: '// [pro]';
   }
 `;
 document.head.appendChild(confettiStyle);
