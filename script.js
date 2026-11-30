@@ -258,7 +258,6 @@ function initNav() {
     setOpen(!links.classList.contains('active'));
   });
 
-  // Close on link click, Escape, or a click outside the menu
   links.querySelectorAll('a').forEach((a) => {
     a.addEventListener('click', () => setOpen(false));
   });
@@ -351,14 +350,14 @@ const FOLLOWED_USERS = [
 ];
 
 const USER_COLORS = [
-  '#7ee787', // green (you)
-  '#79c0ff', // blue
-  '#d2a8ff', // purple
-  '#ffa657', // orange
-  '#ff7b72', // red
-  '#a5d6ff', // light blue
-  '#f778ba', // pink
-  '#56d364', // mint
+  '#7ee787',
+  '#79c0ff',
+  '#d2a8ff',
+  '#ffa657',
+  '#ff7b72',
+  '#a5d6ff',
+  '#f778ba',
+  '#56d364',
 ];
 
 function getUserColor(index) {
@@ -375,7 +374,6 @@ async function fetchAllRepos() {
     try {
       let repos;
       if (user === GITHUB_USER) {
-        // Reuse the repos already fetched for the Projects section
         repos = cacheGet(`repos_${GITHUB_USER}`) || await ghFetch(
           `https://api.github.com/users/${user}/repos?per_page=100&sort=updated&direction=desc`
         );
@@ -431,7 +429,6 @@ function initRepoWeb() {
     });
   };
 
-  // Build the graph only when the section is near the viewport
   if (!('IntersectionObserver' in window)) { start(); return; }
   const observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) {
@@ -456,7 +453,6 @@ async function buildRepoWeb(container) {
     return;
   }
 
-  // Owner center nodes
   const ownerNodes = {};
   FOLLOWED_USERS.forEach((user, i) => {
     ownerNodes[user] = {
@@ -468,7 +464,6 @@ async function buildRepoWeb(container) {
     };
   });
 
-  // Repo nodes
   const repoNodes = visible.map((repo) => ({
     id: repo.full_name,
     name: repo.name,
@@ -483,14 +478,12 @@ async function buildRepoWeb(container) {
 
   const nodes = [...Object.values(ownerNodes), ...repoNodes];
 
-  // Links: repos to their owner
   const links = repoNodes.map((r) => ({
     source: r.owner,
     target: r.id,
     type: 'owner',
   }));
 
-  // Fetch contributors and link repos to followed users who contributed
   const starredRepos = visible.filter((r) => r.stargazers_count > 0).slice(0, 8);
 
   await Promise.all(
@@ -652,7 +645,6 @@ async function fetchBlog() {
     const cacheKey = 'blog_posts';
     let posts = cacheGet(cacheKey);
     if (!posts) {
-      // Feed is Atom (with older RSS still supported), no API rate limit
       const feedRes = await fetch('https://fitzypopper.dpdns.org/blog/feed.xml');
       if (feedRes.ok) {
         const doc = new DOMParser().parseFromString(await feedRes.text(), 'text/xml');
@@ -665,7 +657,6 @@ async function fetchBlog() {
 
         posts = entries.slice(0, 3).map((entry) => {
           const link = first(entry, 'link');
-          // The feed's self links contain /blog/blog/; real posts live at /blog/
           const url = (link?.getAttribute('href') || link?.textContent || '')
             .replace('/blog/blog/', '/blog/');
           const summary = textOf(entry, 'summary') || textOf(entry, 'description');
@@ -681,7 +672,6 @@ async function fetchBlog() {
         if (posts.length) cacheSet(cacheKey, posts);
       }
 
-      // Fallback to GitHub API if the feed is empty or unavailable
       if (!posts || !posts.length) {
         const res = await ghFetch(
           `https://api.github.com/repos/${GITHUB_USER}/blog/contents/_posts`
@@ -767,19 +757,15 @@ function initEasterEggs() {
   const reduceMotion = prefersReducedMotion();
   const showMsg = flashMessage;
 
-  // Konami code
   const konamiCode = [
     'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
     'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
     'b', 'a'
   ];
   let konamiIndex = 0;
-
-  // Type buffer for word triggers
   let typeBuffer = '';
 
   document.addEventListener('keydown', (e) => {
-    // Konami code
     if (e.key === konamiCode[konamiIndex]) {
       konamiIndex++;
       if (konamiIndex === konamiCode.length) {
@@ -799,7 +785,6 @@ function initEasterEggs() {
       konamiIndex = 0;
     }
 
-    // Word triggers
     typeBuffer += e.key.toLowerCase();
     if (typeBuffer.length > 20) typeBuffer = typeBuffer.slice(-20);
 
@@ -828,7 +813,6 @@ function initEasterEggs() {
     }
   });
 
-  // Click hero name 5 times
   let nameClicks = 0;
   const heroName = document.querySelector('.hero-name');
   if (heroName) {
@@ -842,7 +826,6 @@ function initEasterEggs() {
     });
   }
 
-  // Click footer 10 times for power user mode
   let footerClicks = 0;
   const footer = document.querySelector('footer');
   if (footer) {
@@ -857,7 +840,6 @@ function initEasterEggs() {
     });
   }
 
-  // Scroll really fast - shake the page + reveal secret section
   let lastScroll = 0;
   let fastScrollCount = 0;
   let scrollTicking = false;
@@ -886,7 +868,6 @@ function initEasterEggs() {
     });
   }, { passive: true });
 
-  // Tab switch detector
   let tabMsgShown = false;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !tabMsgShown) {
@@ -897,7 +878,6 @@ function initEasterEggs() {
     }
   });
 
-  // "Are you still reading?" - shows after 2 min idle on about
   let idleTimer = null;
   const aboutSection = document.getElementById('about');
   if (aboutSection) {
@@ -916,7 +896,6 @@ function initEasterEggs() {
   }
 }
 
-// Confetti burst
 function confetti() {
   if (prefersReducedMotion()) return;
   for (let i = 0; i < 50; i++) {
@@ -938,7 +917,6 @@ function confetti() {
   }
 }
 
-// Inject confetti keyframes
 const confettiStyle = document.createElement('style');
 confettiStyle.textContent = `
   @keyframes confetti-fall {
@@ -948,7 +926,7 @@ confettiStyle.textContent = `
     }
   }
   .power-user .section-title::before {
-    content: '// [pro]';
+    content: '[pro] ';
   }
 `;
 document.head.appendChild(confettiStyle);
@@ -1016,7 +994,6 @@ function initCube() {
   const DIR_KEY = 'cube_spin_dir';
   const START_KEY = 'cube_spin_start';
 
-  // Reset via ?reset in the URL, or by double-clicking the cube
   const params = new URLSearchParams(window.location.search);
   if (params.has('reset')) {
     [SPEED_KEY, DIR_KEY, START_KEY].forEach((key) => {
@@ -1028,12 +1005,10 @@ function initCube() {
     flashMessage('Cube spin reset to 1x.');
   }
 
-  // Speed grows 1.5x on every reload, with no cap
   const stored = Number(localStorage.getItem(SPEED_KEY));
   const speed = Number.isFinite(stored) && stored >= 1 ? stored * 1.5 : 1;
   try { localStorage.setItem(SPEED_KEY, String(speed)); } catch {}
 
-  // Direction and starting orientation are picked once, then kept across reloads
   const loadJSON = (key) => {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   };
@@ -1055,7 +1030,6 @@ function initCube() {
   };
   saveJSON(START_KEY, start);
 
-  // Fixed bases mean each reload is exactly 1.5x faster than the last
   const duration = (base) => `${(base / speed).toFixed(2)}s`;
   wrap.style.setProperty('--spin-z-duration', duration(10));
   wrap.style.setProperty('--spin-x-duration', duration(8));
@@ -1068,7 +1042,6 @@ function initCube() {
   wrap.style.setProperty('--end-y', `${start.y + dir.y * 360}deg`);
   wrap.style.setProperty('--end-z', `${start.z + dir.z * 360}deg`);
 
-  // Double-click the cube to reset the speed back to 1x
   const scene = document.querySelector('.cube-scene');
   if (scene) {
     scene.style.cursor = 'pointer';
@@ -1081,6 +1054,59 @@ function initCube() {
       wrap.style.setProperty('--spin-x-duration', `${base.x}s`);
       wrap.style.setProperty('--spin-y-duration', `${base.y}s`);
     });
+  }
+}
+
+// ======================== UNKERNEL EMBED ========================
+async function initUnkernel() {
+  const container = document.getElementById('unkernel-terminal');
+  const status = document.getElementById('unkernel-status');
+  if (!container) return;
+
+  if (typeof WebAssembly.Suspending === 'undefined') {
+    container.innerHTML = '<p style="padding:20px;color:var(--text-secondary);font-family:var(--font-mono);">Your browser does not support JSPI. Use Chrome/Edge 137+, Firefox 153+, or Safari 27+.</p>';
+    if (status) status.style.display = 'none';
+    return;
+  }
+
+  if (status) status.style.display = 'block';
+
+  try {
+    const [{ createKernel }, { Terminal }, { FitAddon }] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/unkernel@0.3.0-261129-61519ce/+esm'),
+      import('https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/+esm'),
+      import('https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/+esm'),
+    ]);
+
+    const term = new Terminal({
+      cursorBlink: true,
+      fontFamily: 'ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", monospace',
+      fontSize: 13,
+      theme: {
+        background: '#0f0f0f',
+        foreground: '#d4d0c8',
+        cursor: '#d79921',
+      },
+      scrollback: 1000,
+    });
+    const fitAddon = new FitAddon();
+    term.loadAddon(fitAddon);
+    term.open(container);
+    fitAddon.fit();
+
+    const vm = await createKernel({ distro: '/distros/alpine.erofs' });
+
+    vm.onOutput((bytes) => term.write(bytes));
+    term.onData((data) => vm.write(data));
+
+    const ro = new ResizeObserver(() => fitAddon.fit());
+    ro.observe(container);
+
+    if (status) status.style.display = 'none';
+  } catch (err) {
+    console.error('Unkernel boot failed:', err);
+    container.innerHTML = '<p style="padding:20px;color:var(--text-secondary);font-family:var(--font-mono);">Failed to boot. Open the console for details.</p>';
+    if (status) status.style.display = 'none';
   }
 }
 
@@ -1098,4 +1124,5 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchBlog();
   fetchRepos();
   initRepoWeb();
+  initUnkernel();
 });
