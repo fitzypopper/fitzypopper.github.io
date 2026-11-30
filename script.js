@@ -544,7 +544,7 @@ async function buildRepoWeb(container) {
     .attr('stroke-width', 2)
     .attr('tabindex', 0)
     .attr('role', 'link')
-    .attr('aria-label', (n) => `${n.name}${n.desc ? ` — ${n.desc}` : ''}`)
+    .attr('aria-label', (n) => `${n.name}${n.desc ? ` :: ${n.desc}` : ''}`)
     .style('cursor', 'pointer');
 
   const labels = g
@@ -652,7 +652,7 @@ async function fetchBlog() {
     const cacheKey = 'blog_posts';
     let posts = cacheGet(cacheKey);
     if (!posts) {
-      // Feed is Atom (with older RSS still supported) — no API rate limit
+      // Feed is Atom (with older RSS still supported), no API rate limit
       const feedRes = await fetch('https://fitzypopper.dpdns.org/blog/feed.xml');
       if (feedRes.ok) {
         const doc = new DOMParser().parseFromString(await feedRes.text(), 'text/xml');

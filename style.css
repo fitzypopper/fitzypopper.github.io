@@ -1,21 +1,21 @@
 /* ======================== VARIABLES ======================== */
 :root {
-  --bg-primary: #0e0f10;
-  --bg-secondary: #131415;
-  --bg-card: #131415;
-  --bg-card-hover: #1a1c1d;
-  --text-primary: #e6e1d6;
-  --text-secondary: #8f897c;
-  --accent: #b8bb26;
-  --accent-dim: #767a15;
-  --border: #26272a;
-  --radius: 2px;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #0f0f0f;
+  --bg-card: #0f0f0f;
+  --bg-card-hover: #161616;
+  --text-primary: #d4d0c8;
+  --text-secondary: #7a756b;
+  --accent: #d79921;
+  --accent-dim: #7a5c12;
+  --border: #1f1f1f;
+  --radius: 0;
   --max-width: 1080px;
   --transition: 0.15s ease;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
   --shadow-accent: 0 8px 30px rgba(184, 187, 38, 0.1);
   --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
-  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-body: ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
 }
 
 /* ======================== RESET ======================== */
@@ -33,9 +33,9 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 h1, h2, h3, h4, .nav-logo, .section-subtitle, .stat-label, .skill-list,
@@ -68,7 +68,7 @@ img { max-width: 100%; display: block; }
   background: var(--accent);
   color: #0d1117;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   font-weight: 700;
   transition: top 0.2s ease;
 }
@@ -77,7 +77,7 @@ img { max-width: 100%; display: block; }
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 /* ======================== NAVBAR ======================== */
@@ -87,7 +87,7 @@ img { max-width: 100%; display: block; }
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(13, 17, 23, 0.85);
+  background: rgba(10, 10, 10, 0.88);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -169,17 +169,17 @@ section {
 }
 
 .section-title::before {
-  content: '//';
+  content: '[';
   color: var(--accent);
   font-weight: 700;
   letter-spacing: 0;
 }
 
 .section-title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
+  content: ']';
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: auto;
 }
 
 .section-subtitle {
@@ -227,7 +227,7 @@ section {
 
 .hero-name {
   font-family: var(--font-mono);
-  font-size: clamp(2.6rem, 7vw, 4.8rem);
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1.02;
@@ -441,7 +441,7 @@ section {
 }
 
 .about-highlights li::before {
-  content: '>';
+  content: '->';
   color: var(--accent);
   margin-right: 10px;
   font-weight: 700;
@@ -557,7 +557,7 @@ section {
 }
 
 .skill-list li::before {
-  content: '— ';
+  content: ':: ';
   color: var(--accent-dim);
 }
 
@@ -607,7 +607,7 @@ section {
   background: #da3633;
   color: #fff;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: 0;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -617,7 +617,7 @@ section {
   background: var(--accent-dim);
   color: #fff;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: 0;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -683,7 +683,7 @@ section {
   pointer-events: none;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 8px 12px;
   font-size: 0.8rem;
   color: var(--text-primary);
@@ -698,7 +698,7 @@ section {
 .tooltip-live {
   font-size: 0.7rem;
   padding: 1px 6px;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--border);
   margin-left: 4px;
 }
@@ -754,14 +754,22 @@ section {
   gap: 8px;
   background: transparent;
   border: 1px solid var(--border);
+  border-left: 2px solid var(--accent-dim);
   border-radius: var(--radius);
-  padding: 11px 20px;
+  padding: 10px 16px;
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 0.82rem;
-  text-transform: lowercase;
-  transition: border-color var(--transition), background var(--transition);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+.contact-btn::before {
+  content: '> ';
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .contact-btn:hover {
@@ -840,8 +848,8 @@ section {
 }
 
 @keyframes pulse-music {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(126, 231, 135, 0.3); }
-  50% { box-shadow: 0 0 0 6px rgba(126, 231, 135, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(215, 153, 33, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(215, 153, 33, 0); }
 }
 
 /* ======================== BLOG ======================== */
@@ -875,7 +883,7 @@ section {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(126, 231, 135, 0.05), transparent);
+  background: linear-gradient(135deg, rgba(215, 153, 33, 0.05), transparent);
   opacity: 0;
   transition: opacity var(--transition);
   pointer-events: none;
@@ -950,7 +958,7 @@ section {
 
 .rickroll-video {
   max-width: 560px;
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .rickroll-close {
@@ -959,7 +967,7 @@ section {
   background: #000;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 1rem;
   cursor: pointer;
   font-family: system-ui, sans-serif;
@@ -1029,7 +1037,7 @@ footer {
     top: 60px;
     left: 0;
     right: 0;
-    background: rgba(13, 17, 23, 0.97);
+    background: rgba(10, 10, 10, 0.97);
     backdrop-filter: blur(12px);
     padding: 20px 24px;
     gap: 16px;
