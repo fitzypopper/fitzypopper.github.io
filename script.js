@@ -16,6 +16,55 @@ function cacheSet(key, data) {
     localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() }));
   } catch {}
 }
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+}
+
+function safeUrl(value, fallback = '#') {
+  try {
+    const url = new URL(value, window.location.href);
+    return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+let flashTimeout;
+function flashMessage(text) {
+  const msg = document.getElementById('easter-egg-msg');
+  if (!msg) return;
+  msg.textContent = text;
+  msg.classList.add('show');
+  clearTimeout(flashTimeout);
+  flashTimeout = setTimeout(() => msg.classList.remove('show'), 3000);
+}
+
+async function ghFetch(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    const remaining = res.headers.get('x-ratelimit-remaining');
+    if (res.status === 403 && remaining === '0') {
+      throw new Error('GitHub API rate limit reached');
+    }
+    throw new Error(`GitHub API ${res.status}`);
+  }
+  return res.json();
+}
+
 const FEATURED_REPOS = [
   { name: 'ChatCPU', tag: 'Cpu emulator' },
   { name: 'fitzypopper.github.io', tag: 'Portfolio (You are here)' },
@@ -66,38 +115,62 @@ function getPagesUrl(repo) {
 // ======================== FETCH FEATURED ========================
 async function fetchFeatured() {
   const grid = document.getElementById('featured-grid');
+  if (!grid) return;
   try {
     const cacheKey = 'featured';
     let data = cacheGet(cacheKey);
     if (!data) {
       data = await Promise.all(
         FEATURED_REPOS.map(async (f) => {
-          const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${f.name}`);
-          if (!res.ok) return null;
-          const repo = await res.json();
-          return { ...f, repo };
+          try {
+            const repo = await ghFetch(`https://api.github.com/repos/${GITHUB_USER}/${encodeURIComponent(f.name)}`);
+            return { ...f, repo };
+          } catch {
+            return null;
+          }
         })
       );
       cacheSet(cacheKey, data);
     }
 
     grid.innerHTML = '';
-    data.filter(Boolean).forEach(({ name, tag, repo }) => {
+    const cards = data.filter(Boolean);
+    if (!cards.length) {
+      FEATURED_REPOS.forEach((f) => {
+        const card = document.createElement('a');
+        card.className = 'featured-card';
+        card.href = `https://github.com/${GITHUB_USER}/${encodeURIComponent(f.name)}`;
+        card.target = '_blank';
+        card.rel = 'noopener';
+        card.innerHTML = `
+          <h3>${escapeHtml(f.name)}</h3>
+          <p>${escapeHtml(f.tag)}</p>
+          <span class="featured-tag">${escapeHtml(f.tag)}</span>
+        `;
+        grid.appendChild(card);
+      });
+      return;
+    }
+
+    cards.forEach(({ name, tag, repo }) => {
       const pagesUrl = getPagesUrl(repo);
       const card = document.createElement('a');
       card.className = 'featured-card';
-      card.href = pagesUrl || repo.html_url;
+      card.href = safeUrl(
+        pagesUrl || repo.html_url,
+        `https://github.com/${GITHUB_USER}/${encodeURIComponent(name)}`
+      );
       card.target = '_blank';
       card.rel = 'noopener';
       card.innerHTML = `
-        <h3>${repo.name}</h3>
-        <p>${repo.description || '<em>No description</em>'}</p>
-        <span class="featured-tag">${tag}</span>
+        <h3>${escapeHtml(repo.name)}</h3>
+        <p>${repo.description ? escapeHtml(repo.description) : '<em>No description</em>'}</p>
+        <span class="featured-tag">${escapeHtml(tag)}</span>
       `;
       grid.appendChild(card);
     });
   } catch (err) {
-    grid.innerHTML = '<p class="loading-spinner">Failed to load featured repos.</p>';
+    grid.innerHTML = '<p class="loading-spinner">Failed to load featured repos. <a href="https://github.com/fitzypopper" target="_blank" rel="noopener">View on GitHub</a></p>';
     console.error(err);
   }
 }
@@ -105,19 +178,19 @@ async function fetchFeatured() {
 // ======================== FETCH REPOS ========================
 async function fetchRepos() {
   const grid = document.getElementById('projects-grid');
+  if (!grid) return;
   try {
     const cacheKey = `repos_${GITHUB_USER}`;
     let repos = cacheGet(cacheKey);
     if (!repos) {
-      const res = await fetch(
+      repos = await ghFetch(
         `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated&direction=desc`
       );
-      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-      repos = await res.json();
       cacheSet(cacheKey, repos);
     }
 
-    document.getElementById('repo-count').textContent = repos.length;
+    const count = document.getElementById('repo-count');
+    if (count) count.textContent = repos.length;
 
     const visible = repos.filter(
       (r) => !r.fork && (!r.archived || r.stargazers_count > 0)
@@ -140,24 +213,24 @@ async function fetchRepos() {
       card.innerHTML = `
         <div class="project-header">
           <span class="project-name">
-            <a href="${repo.html_url}" target="_blank" rel="noopener">${repo.name}</a>
+            <a href="${safeUrl(repo.html_url)}" target="_blank" rel="noopener">${escapeHtml(repo.name)}</a>
           </span>
           ${archivedBadge}
         </div>
-        <p class="project-desc">${repo.description || '<em>No description</em>'}</p>
+        <p class="project-desc">${repo.description ? escapeHtml(repo.description) : '<em>No description</em>'}</p>
         <div class="project-meta">
           ${
             repo.language
-              ? `<span><span class="project-lang-dot" style="background:${getColor(repo.language)}"></span>${repo.language}</span>`
+              ? `<span><span class="project-lang-dot" style="background:${getColor(repo.language)}"></span>${escapeHtml(repo.language)}</span>`
               : ''
           }
           ${
             getPagesUrl(repo)
-              ? `<span class="project-pages"><a href="${getPagesUrl(repo)}" target="_blank" rel="noopener">&#128279; Live</a></span>`
+              ? `<span class="project-pages"><a href="${safeUrl(getPagesUrl(repo))}" target="_blank" rel="noopener">&#128279; Live</a></span>`
               : ''
           }
-          <span>&#9733; ${repo.stargazers_count}</span>
-          <span>&#9741; ${repo.forks_count}</span>
+          <span>&#9733; ${Number(repo.stargazers_count) || 0}</span>
+          <span>&#9741; ${Number(repo.forks_count) || 0}</span>
         </div>
       `;
       grid.appendChild(card);
@@ -171,32 +244,77 @@ async function fetchRepos() {
 // ======================== MOBILE NAV ========================
 function initNav() {
   const toggle = document.querySelector('.nav-toggle');
-  const links = document.querySelector('.nav-links');
+  const links = document.getElementById('primary-nav');
+  if (!toggle || !links) return;
+
+  function setOpen(open) {
+    links.classList.toggle('active', open);
+    toggle.classList.toggle('active', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
 
   toggle.addEventListener('click', () => {
-    links.classList.toggle('active');
+    setOpen(!links.classList.contains('active'));
   });
 
-  // Close on link click
+  // Close on link click, Escape, or a click outside the menu
   links.querySelectorAll('a').forEach((a) => {
-    a.addEventListener('click', () => links.classList.remove('active'));
+    a.addEventListener('click', () => setOpen(false));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && links.classList.contains('active')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (
+      links.classList.contains('active') &&
+      !links.contains(event.target) &&
+      !toggle.contains(event.target)
+    ) {
+      setOpen(false);
+    }
   });
 }
 
 // ======================== NAVBAR SCROLL ========================
 function initScrollNav() {
   const navbar = document.getElementById('navbar');
-  let lastScroll = 0;
+  if (!navbar) return;
+  let ticking = false;
 
   window.addEventListener('scroll', () => {
-    const current = window.scrollY;
-    if (current > 80) {
-      navbar.style.boxShadow = '0 1px 12px rgba(0,0,0,0.4)';
-    } else {
-      navbar.style.boxShadow = 'none';
-    }
-    lastScroll = current;
-  });
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(() => {
+      navbar.style.boxShadow = window.scrollY > 80 ? '0 1px 12px rgba(0,0,0,0.4)' : 'none';
+      ticking = false;
+    });
+  }, { passive: true });
+}
+
+// ======================== ACTIVE NAV LINK ========================
+function initActiveNav() {
+  const links = Array.from(document.querySelectorAll('.nav-links a'));
+  const sections = links
+    .map((link) => document.getElementById(link.getAttribute('href')?.slice(1)))
+    .filter(Boolean);
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
+        });
+      });
+    },
+    { rootMargin: '-30% 0px -60% 0px' }
+  );
+  sections.forEach((section) => observer.observe(section));
 }
 
 // ======================== SKILL BARS ========================
@@ -255,18 +373,25 @@ async function fetchAllRepos() {
   const allRepos = [];
   for (const user of FOLLOWED_USERS) {
     try {
-      const res = await fetch(
-        `https://api.github.com/users/${user}/repos?per_page=100&sort=updated&direction=desc`
-      );
-      if (!res.ok) continue;
-      const repos = await res.json();
+      let repos;
+      if (user === GITHUB_USER) {
+        // Reuse the repos already fetched for the Projects section
+        repos = cacheGet(`repos_${GITHUB_USER}`) || await ghFetch(
+          `https://api.github.com/users/${user}/repos?per_page=100&sort=updated&direction=desc`
+        );
+        cacheSet(`repos_${GITHUB_USER}`, repos);
+      } else {
+        repos = await ghFetch(
+          `https://api.github.com/users/${user}/repos?per_page=100&sort=updated&direction=desc`
+        );
+      }
       repos.forEach((r) => { r._owner = user; });
       allRepos.push(...repos);
     } catch (e) {
       console.error(`Failed to fetch repos for ${user}`, e);
     }
   }
-  cacheSet(cacheKey, allRepos);
+  if (allRepos.length) cacheSet(cacheKey, allRepos);
   return allRepos;
 }
 
@@ -276,11 +401,9 @@ async function fetchContributors(owner, repo) {
   if (cached) return cached;
 
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${owner}/${repo}/contributors?per_page=30`
+    const data = await ghFetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contributors?per_page=30`
     );
-    if (!res.ok) return [];
-    const data = await res.json();
     cacheSet(cacheKey, data);
     return data;
   } catch {
@@ -288,10 +411,38 @@ async function fetchContributors(owner, repo) {
   }
 }
 
-async function initRepoWeb() {
+function initRepoWeb() {
   const container = document.getElementById('web-graph');
-  if (!container || typeof d3 === 'undefined') return;
+  const section = document.getElementById('web');
+  if (!container) return;
 
+  if (typeof d3 === 'undefined') {
+    container.innerHTML = '<p class="loading-spinner">Interactive graph unavailable (D3 failed to load).</p>';
+    return;
+  }
+
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    buildRepoWeb(container).catch((err) => {
+      console.error(err);
+      container.innerHTML = '<p class="loading-spinner">Failed to load the repo web. <a href="https://github.com/fitzypopper" target="_blank" rel="noopener">Visit GitHub</a></p>';
+    });
+  };
+
+  // Build the graph only when the section is near the viewport
+  if (!('IntersectionObserver' in window)) { start(); return; }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      start();
+    }
+  }, { rootMargin: '300px' });
+  observer.observe(section || container);
+}
+
+async function buildRepoWeb(container) {
   container.innerHTML = '<div class="loading-spinner">Loading web...</div>';
 
   const allRepos = await fetchAllRepos();
@@ -299,6 +450,11 @@ async function initRepoWeb() {
   const visible = allRepos.filter(
     (r) => !r.fork && (!r.archived || r.stargazers_count > 0)
   );
+
+  if (!visible.length) {
+    container.innerHTML = '<p class="loading-spinner">No repos to graph.</p>';
+    return;
+  }
 
   // Owner center nodes
   const ownerNodes = {};
@@ -335,7 +491,7 @@ async function initRepoWeb() {
   }));
 
   // Fetch contributors and link repos to followed users who contributed
-  const starredRepos = visible.filter((r) => r.stargazers_count > 0).slice(0, 20);
+  const starredRepos = visible.filter((r) => r.stargazers_count > 0).slice(0, 8);
 
   await Promise.all(
     starredRepos.map(async (repo) => {
@@ -386,6 +542,9 @@ async function initRepoWeb() {
     .attr('fill', (n) => n.color || '#8b949e')
     .attr('stroke', '#0d1117')
     .attr('stroke-width', 2)
+    .attr('tabindex', 0)
+    .attr('role', 'link')
+    .attr('aria-label', (n) => `${n.name}${n.desc ? ` — ${n.desc}` : ''}`)
     .style('cursor', 'pointer');
 
   const labels = g
@@ -428,21 +587,35 @@ async function initRepoWeb() {
       .attr('y', (d) => d.y + (d.isCenter ? 30 : 16));
   });
 
+  function showTooltip(event, d) {
+    const box = container.getBoundingClientRect();
+    const x = typeof event.pageX === 'number' ? event.pageX : box.left + window.scrollX + d.x;
+    const y = typeof event.pageY === 'number' ? event.pageY : box.top + window.scrollY + d.y;
+    tooltip
+      .html(
+        `<strong>${escapeHtml(d.name)}</strong>` +
+          (d.lang ? ` <span class="tooltip-lang">${escapeHtml(d.lang)}</span>` : '') +
+          (d.hasPages ? ' <span class="tooltip-live">Live</span>' : '') +
+          (d.isCenter ? '' : `<br/><small>${escapeHtml(d.desc || d.url)}</small>`)
+      )
+      .style('left', x + 12 + 'px')
+      .style('top', y - 30 + 'px')
+      .style('opacity', 1);
+  }
+
   node
-    .on('mouseover', (event, d) => {
-      tooltip
-        .html(
-          `<strong>${d.name}</strong>` +
-            (d.lang ? ` <span class="tooltip-lang">${d.lang}</span>` : '') +
-            (d.hasPages ? ' <span class="tooltip-live">Live</span>' : '') +
-            (d.isCenter ? '' : `<br/><small>${d.desc || d.url}</small>`)
-        )
-        .style('left', event.pageX + 12 + 'px')
-        .style('top', event.pageY - 30 + 'px')
-        .style('opacity', 1);
-    })
+    .on('mouseover', showTooltip)
+    .on('mousemove', showTooltip)
     .on('mouseout', () => tooltip.style('opacity', 0))
-    .on('click', (event, d) => window.open(d.url, '_blank'));
+    .on('focus', showTooltip)
+    .on('blur', () => tooltip.style('opacity', 0))
+    .on('click', (event, d) => window.open(safeUrl(d.url), '_blank', 'noopener'))
+    .on('keydown', (event, d) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        window.open(safeUrl(d.url), '_blank', 'noopener');
+      }
+    });
 
   node.call(
     d3
@@ -479,29 +652,41 @@ async function fetchBlog() {
     const cacheKey = 'blog_posts';
     let posts = cacheGet(cacheKey);
     if (!posts) {
-      // Try RSS feed first (no rate limit)
+      // Feed is Atom (with older RSS still supported) — no API rate limit
       const feedRes = await fetch('https://fitzypopper.dpdns.org/blog/feed.xml');
       if (feedRes.ok) {
-        const text = await feedRes.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(text, 'text/xml');
-        const items = doc.querySelectorAll('item');
-        posts = Array.from(items).slice(0, 3).map((item) => ({
-          title: item.querySelector('title')?.textContent || 'Untitled',
-          url: item.querySelector('link')?.textContent || '#',
-          date: new Date(item.querySelector('pubDate')?.textContent || '').toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric',
-          }),
-        }));
-        cacheSet(cacheKey, posts);
-      } else {
-        // Fallback to GitHub API
-        const res = await fetch(
+        const doc = new DOMParser().parseFromString(await feedRes.text(), 'text/xml');
+        const atomEntries = doc.getElementsByTagNameNS('*', 'entry');
+        const entries = Array.from(
+          atomEntries.length ? atomEntries : doc.getElementsByTagNameNS('*', 'item')
+        );
+        const first = (el, name) => el.getElementsByTagNameNS('*', name)[0];
+        const textOf = (el, name) => first(el, name)?.textContent?.trim() || '';
+
+        posts = entries.slice(0, 3).map((entry) => {
+          const link = first(entry, 'link');
+          // The feed's self links contain /blog/blog/; real posts live at /blog/
+          const url = (link?.getAttribute('href') || link?.textContent || '')
+            .replace('/blog/blog/', '/blog/');
+          const summary = textOf(entry, 'summary') || textOf(entry, 'description');
+          return {
+            title: textOf(entry, 'title') || 'Untitled',
+            url: url || 'https://fitzypopper.dpdns.org/blog/',
+            date: formatDate(
+              textOf(entry, 'published') || textOf(entry, 'pubDate') || textOf(entry, 'updated')
+            ),
+            excerpt: summary.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 110),
+          };
+        });
+        if (posts.length) cacheSet(cacheKey, posts);
+      }
+
+      // Fallback to GitHub API if the feed is empty or unavailable
+      if (!posts || !posts.length) {
+        const res = await ghFetch(
           `https://api.github.com/repos/${GITHUB_USER}/blog/contents/_posts`
         );
-        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-        const files = await res.json();
-        posts = files
+        posts = res
           .filter((f) => f.name.endsWith('.md') || f.name.endsWith('.markdown'))
           .sort((a, b) => b.name.localeCompare(a.name))
           .slice(0, 3)
@@ -512,9 +697,8 @@ async function fetchBlog() {
             return {
               title: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
               url: `https://fitzypopper.dpdns.org/blog/${year}/${month}/${day}/${slug}/`,
-              date: new Date(`${year}-${month}-${day}`).toLocaleDateString('en-US', {
-                year: 'numeric', month: 'long', day: 'numeric',
-              }),
+              date: formatDate(`${year}-${month}-${day}`),
+              excerpt: '',
             };
           })
           .filter(Boolean);
@@ -531,13 +715,14 @@ async function fetchBlog() {
     posts.forEach((post) => {
       const card = document.createElement('a');
       card.className = 'blog-card';
-      card.href = post.url;
+      card.href = safeUrl(post.url, 'https://fitzypopper.dpdns.org/blog/');
       card.target = '_blank';
       card.rel = 'noopener';
       card.innerHTML = `
-        <span class="blog-card-title">${post.title}</span>
-        <span class="blog-card-date">${post.date}</span>
-        <span class="blog-card-excerpt">Read post &rarr;</span>
+        <span class="blog-card-title">${escapeHtml(post.title)}</span>
+        ${post.date ? `<span class="blog-card-date">${escapeHtml(post.date)}</span>` : ''}
+        ${post.excerpt ? `<span class="blog-card-excerpt">${escapeHtml(post.excerpt)}&hellip;</span>` : ''}
+        <span class="blog-card-read">Read post &rarr;</span>
       `;
       grid.appendChild(card);
     });
@@ -553,30 +738,34 @@ function initRickroll() {
   const overlay = document.getElementById('rickroll-overlay');
   const close = document.getElementById('rickroll-close');
   const video = document.getElementById('rickroll-video');
+  if (!toggle || !overlay || !close || !video) return;
 
-  toggle.addEventListener('click', () => {
+  function open() {
     overlay.classList.add('active');
     video.muted = false;
-    video.play();
-  });
+    if (!prefersReducedMotion()) video.play().catch(() => {});
+    close.focus();
+  }
 
-  close.addEventListener('click', () => {
+  function shut() {
     overlay.classList.remove('active');
     video.muted = true;
     video.pause();
     video.currentTime = 0;
+    toggle.focus();
+  }
+
+  toggle.addEventListener('click', open);
+  close.addEventListener('click', shut);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && overlay.classList.contains('active')) shut();
   });
 }
 
 // ======================== EASTER EGGS ========================
 function initEasterEggs() {
-  const msg = document.getElementById('easter-egg-msg');
-
-  function showMsg(text) {
-    msg.textContent = text;
-    msg.classList.add('show');
-    setTimeout(() => msg.classList.remove('show'), 3000);
-  }
+  const reduceMotion = prefersReducedMotion();
+  const showMsg = flashMessage;
 
   // Konami code
   const konamiCode = [
@@ -595,12 +784,14 @@ function initEasterEggs() {
       konamiIndex++;
       if (konamiIndex === konamiCode.length) {
         showMsg('You found the Konami Code! +30 lives (you still die)');
-        document.body.style.transition = 'transform 0.5s';
-        document.body.style.transform = 'rotate(360deg)';
-        setTimeout(() => {
-          document.body.style.transform = '';
-          document.body.style.transition = '';
-        }, 600);
+        if (!reduceMotion) {
+          document.body.style.transition = 'transform 0.5s';
+          document.body.style.transform = 'rotate(360deg)';
+          setTimeout(() => {
+            document.body.style.transform = '';
+            document.body.style.transition = '';
+          }, 600);
+        }
         konamiIndex = 0;
         return;
       }
@@ -668,25 +859,32 @@ function initEasterEggs() {
 
   // Scroll really fast - shake the page + reveal secret section
   let lastScroll = 0;
-  let scrollSpeed = 0;
   let fastScrollCount = 0;
+  let scrollTicking = false;
   const secretSection = document.getElementById('secret-section');
   window.addEventListener('scroll', () => {
-    const current = window.scrollY;
-    scrollSpeed = Math.abs(current - lastScroll);
-    lastScroll = current;
-    if (scrollSpeed > 150) {
-      document.body.style.transition = 'transform 0.1s';
-      document.body.style.transform = `rotate(${(Math.random() - 0.5) * 2}deg)`;
-      setTimeout(() => { document.body.style.transform = ''; }, 100);
-      fastScrollCount++;
-      if (fastScrollCount >= 5 && secretSection) {
-        secretSection.classList.add('revealed');
-        showMsg('You found the secret section!');
-        fastScrollCount = -999;
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      const current = window.scrollY;
+      const scrollSpeed = Math.abs(current - lastScroll);
+      lastScroll = current;
+      if (scrollSpeed > 150) {
+        if (!reduceMotion) {
+          document.body.style.transition = 'transform 0.1s';
+          document.body.style.transform = `rotate(${(Math.random() - 0.5) * 2}deg)`;
+          setTimeout(() => { document.body.style.transform = ''; }, 100);
+        }
+        fastScrollCount++;
+        if (fastScrollCount >= 5 && secretSection) {
+          secretSection.classList.add('revealed');
+          showMsg('You found the secret section!');
+          fastScrollCount = -999;
+        }
       }
-    }
-  });
+      scrollTicking = false;
+    });
+  }, { passive: true });
 
   // Tab switch detector
   let tabMsgShown = false;
@@ -720,6 +918,7 @@ function initEasterEggs() {
 
 // Confetti burst
 function confetti() {
+  if (prefersReducedMotion()) return;
   for (let i = 0; i < 50; i++) {
     const el = document.createElement('div');
     el.style.cssText = `
@@ -773,6 +972,8 @@ function initMusic() {
   function setIcon(muted) {
     if (iconPlay) iconPlay.style.display = muted ? 'none' : '';
     if (iconMute) iconMute.style.display = muted ? '' : 'none';
+    btn.setAttribute('aria-label', muted ? 'Play background music' : 'Mute background music');
+    btn.setAttribute('aria-pressed', String(!muted));
   }
 
   if (!wasMuted) {
@@ -808,11 +1009,90 @@ function initMusic() {
   });
 }
 
+// ======================== CUBE SPIN ========================
+function initCube() {
+  const wrap = document.querySelector('.hero-avatar-wrap');
+  if (!wrap || prefersReducedMotion()) return;
+
+  const SPEED_KEY = 'cube_spin_speed';
+  const DIR_KEY = 'cube_spin_dir';
+  const START_KEY = 'cube_spin_start';
+
+  // Reset via ?reset in the URL, or by double-clicking the cube
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('reset')) {
+    [SPEED_KEY, DIR_KEY, START_KEY].forEach((key) => {
+      try { localStorage.removeItem(key); } catch {}
+    });
+    params.delete('reset');
+    const search = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (search ? `?${search}` : '') + window.location.hash);
+    flashMessage('Cube spin reset to 1x.');
+  }
+
+  // Speed grows 1.5x on every reload, with no cap
+  const stored = Number(localStorage.getItem(SPEED_KEY));
+  const speed = Number.isFinite(stored) && stored >= 1 ? stored * 1.5 : 1;
+  try { localStorage.setItem(SPEED_KEY, String(speed)); } catch {}
+
+  // Direction and starting orientation are picked once, then kept across reloads
+  const loadJSON = (key) => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  };
+  const saveJSON = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  };
+
+  const dir = loadJSON(DIR_KEY) || {
+    x: Math.random() < 0.5 ? -1 : 1,
+    y: Math.random() < 0.5 ? -1 : 1,
+    z: Math.random() < 0.5 ? -1 : 1,
+  };
+  saveJSON(DIR_KEY, dir);
+
+  const start = loadJSON(START_KEY) || {
+    x: Math.floor(Math.random() * 360),
+    y: Math.floor(Math.random() * 360),
+    z: Math.floor(Math.random() * 360),
+  };
+  saveJSON(START_KEY, start);
+
+  // Fixed bases mean each reload is exactly 1.5x faster than the last
+  const duration = (base) => `${(base / speed).toFixed(2)}s`;
+  wrap.style.setProperty('--spin-z-duration', duration(10));
+  wrap.style.setProperty('--spin-x-duration', duration(8));
+  wrap.style.setProperty('--spin-y-duration', duration(6));
+
+  wrap.style.setProperty('--start-x', `${start.x}deg`);
+  wrap.style.setProperty('--start-y', `${start.y}deg`);
+  wrap.style.setProperty('--start-z', `${start.z}deg`);
+  wrap.style.setProperty('--end-x', `${start.x + dir.x * 360}deg`);
+  wrap.style.setProperty('--end-y', `${start.y + dir.y * 360}deg`);
+  wrap.style.setProperty('--end-z', `${start.z + dir.z * 360}deg`);
+
+  // Double-click the cube to reset the speed back to 1x
+  const scene = document.querySelector('.cube-scene');
+  if (scene) {
+    scene.style.cursor = 'pointer';
+    scene.title = 'Double-click to reset the cube spin';
+    scene.addEventListener('dblclick', () => {
+      try { localStorage.removeItem(SPEED_KEY); } catch {}
+      flashMessage('Cube spin reset to 1x.');
+      const base = { z: 10, x: 8, y: 6 };
+      wrap.style.setProperty('--spin-z-duration', `${base.z}s`);
+      wrap.style.setProperty('--spin-x-duration', `${base.x}s`);
+      wrap.style.setProperty('--spin-y-duration', `${base.y}s`);
+    });
+  }
+}
+
 // ======================== INIT ========================
 document.addEventListener('DOMContentLoaded', () => {
   initMusic();
+  initCube();
   initNav();
   initScrollNav();
+  initActiveNav();
   initSkillBars();
   initRickroll();
   initEasterEggs();

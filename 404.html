@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - fitzypopper</title>
+  <meta name="description" content="This page doesn't exist. Yet. Maybe it's a secret project.">
+  <meta name="theme-color" content="#0d1117">
   <style>
     :root {
       --bg: #0d1117;
@@ -23,6 +25,19 @@
       text-align: center;
       overflow: hidden;
     }
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 16px;
+      z-index: 10000;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 12px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .container { padding: 40px; }
     .code {
       font-size: clamp(6rem, 15vw, 12rem);
@@ -59,14 +74,18 @@
       96% { transform: translate(-2px, -1px); }
       98% { transform: translate(2px, 1px); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .code { animation: none; }
+      .btn { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" class="container">
     <div class="code">404</div>
     <p class="msg">This page doesn't exist. Yet. Maybe it's a secret project.</p>
-    <a href="/" class="btn">Go Home</a>
-  </div>
-  </div>
+    <nav aria-label="404 navigation"><a href="/" class="btn">Go Home</a></nav>
+  </main>
 </body>
 </html>
