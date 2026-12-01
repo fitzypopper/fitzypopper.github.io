@@ -1126,6 +1126,17 @@ async function initUnkernel() {
       vm.write('\n');
     }, 1000);
 
+    // Let the wheel scroll the page while there is still page left;
+    // at the page edges the terminal keeps its own scrollback.
+    container.addEventListener('wheel', (event) => {
+      const atTop = window.scrollY <= 0;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      if ((event.deltaY > 0 && !atBottom) || (event.deltaY < 0 && !atTop)) {
+        event.preventDefault();
+        window.scrollBy(0, event.deltaY);
+      }
+    }, { passive: false });
+
     const ro = new ResizeObserver(() => {
       fitAddon.fit();
     });
