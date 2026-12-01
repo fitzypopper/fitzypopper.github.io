@@ -1197,7 +1197,7 @@ footer {
 
 #unkernel-terminal {
   margin-top: 8px;
-  padding: 0;
+  padding: 12px;
   box-sizing: border-box;
   height: 400px;
   max-height: 400px;
@@ -1205,9 +1205,9 @@ footer {
 }
 
 #unkernel-terminal .xterm {
-  padding: 12px;
+  padding: 0;
 }
 
 #unkernel-terminal .xterm-viewport {
-  background: var(--bg-card);
+  background: var(--bg-card) !important;
 }
