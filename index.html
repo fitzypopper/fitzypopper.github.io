@@ -6,7 +6,7 @@
   <meta name="google-adsense-account" content="ca-pub-3820610977632109">
   <title>fitzypopper@arch ~ portfolio</title>
   <meta name="description" content="Systems-oriented developer and Debian distro maintainer building backend automation, low-level tools and Linux utilities. Projects, blog posts and stats by fitzypopper." />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#0a0a0a" />
   <link rel="canonical" href="https://fitzypopper.dpdns.org/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="fitzypopper" />
@@ -50,6 +50,7 @@
         <a href="#projects">Projects</a>
         <a href="#stats">Stats</a>
         <a href="#org">Org</a>
+        <a href="#try-linux">Try Linux</a>
         <a href="#contact">Contact</a>
       </div>
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" aria-controls="rickroll-overlay" title="Toggle theme">
@@ -249,7 +250,7 @@
     <div class="section-inner">
       <h2 class="section-title">Repo Web</h2>
       <p class="section-subtitle">Interactive spider web of my public repos. Drag nodes, hover for details, click to visit.</p>
-      <div id="web-graph"></div>
+      <div id="web-graph"><p class="loading-spinner">Scroll here to load the repo web...</p></div>
     </div>
   </section>
 
@@ -259,19 +260,19 @@
       <h2 class="section-title">GitHub Stats</h2>
       <div class="stats-grid">
         <img 
-          src="https://github-readme-stats.shion.dev/api?username=fitzypopper&show_icons=true&theme=chartreuse-dark&bg_color=0d1117&hide_border=true&title_color=7ee787&text_color=c9d1d9&icon_color=7ee787" 
+          src="https://github-readme-stats.shion.dev/api?username=fitzypopper&show_icons=true&hide_border=true&bg_color=0a0a0a&title_color=d79921&text_color=d4d0c8&icon_color=d79921"
           alt="GitHub Stats" 
           class="stats-card-img"
           loading="lazy"
         />
         <img 
-          src="https://github-readme-stats.shion.dev/api/top-langs/?username=fitzypopper&layout=compact&theme=chartreuse-dark&bg_color=0d1117&hide_border=true&title_color=7ee787&text_color=c9d1d9" 
+          src="https://github-readme-stats.shion.dev/api/top-langs/?username=fitzypopper&layout=compact&hide_border=true&bg_color=0a0a0a&title_color=d79921&text_color=d4d0c8&icon_color=d79921"
           alt="Top Languages" 
           class="stats-card-img"
           loading="lazy"
         />
         <img 
-          src="https://streak-stats.demolab.com/?user=fitzypopper&theme=chartreuse-dark&background=0d1117&hide_border=true&ring=7ee787&fire=7ee787&currStreakLabel=7ee787&sideLabels=c9d1d9" 
+          src="https://streak-stats.demolab.com/?user=fitzypopper&theme=dark&background=0a0a0a&hide_border=true&ring=d79921&fire=d79921&currStreakLabel=d79921&sideLabels=d4d0c8"
           alt="GitHub Streak" 
           class="stats-card-img"
           loading="lazy"
@@ -302,15 +303,19 @@
     </div>
   </section>
 
-   <section id="try-linux">
+  <!-- ======================== TRY LINUX ======================== -->
+  <section id="try-linux">
     <div class="section-inner">
-     <h2 class="section-title">Try Linux</h2>
-     <p class="section-subtitle">A real Alpine kernel in your tab. No install, no server.</p>
-    <div id="unkernel-terminal" style="height: 400px; background: #0f0f0f; border: 1px solid var(--border);"></div>
-     <p id="unkernel-status" class="loading-spinner" style="display:none;">Booting Alpine...</p>
-     <noscript><p class="loading-spinner">Enable JavaScript to boot Linux in your browser.</p></noscript>
-   </div>
- </section>
+      <h2 class="section-title">Try Linux</h2>
+      <p class="section-subtitle">A real Alpine kernel in your tab. No install, no server.</p>
+      <div id="unkernel-terminal" style="height: 400px; background: #0f0f0f; border: 1px solid var(--border);">
+        <p class="loading-spinner">Scroll here to boot Alpine...</p>
+      </div>
+      <p id="unkernel-status" class="loading-spinner" style="display:none;">Booting Alpine...</p>
+      <p id="unkernel-hint" class="terminal-hint" hidden>Click the terminal to focus, then type <code>help</code> or <code>uname -a</code>.</p>
+      <noscript><p class="loading-spinner">Enable JavaScript to boot Linux in your browser.</p></noscript>
+    </div>
+  </section>
   
   <!-- ======================== CONTACT ======================== -->
   <section id="contact">
@@ -350,14 +355,6 @@
     </div>
   </section>
 
-  <!-- ======================== SECRET ======================== -->
-  <section id="secret-section" class="secret-section">
-    <div class="section-inner">
-      <h2 class="section-title">You found it.</h2>
-      <p class="section-subtitle">Scroll fast enough and the truth reveals itself.</p>
-      <p class="secret-text">There is no spoon.</p>
-    </div>
-  </section>
   </main>
 
   <!-- ======================== RICKROLL OVERLAY ======================== -->

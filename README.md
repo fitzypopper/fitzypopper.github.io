@@ -7,9 +7,11 @@ Personal portfolio + blog landing page, served by GitHub Pages at
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Main page markup (hero, about, featured, blog, skills, projects, repo web, stats, contact) |
+| `index.html` | Main page markup (hero, about, featured, blog, skills, projects, repo web, stats, org, try-linux, contact) |
 | `style.css` | All styling, responsive layout, reduced-motion rules |
-| `script.js` | GitHub/blog fetching, repo web (D3), easter eggs, music, cube spin |
+| `script.js` | GitHub/blog fetching, repo web (D3), Unkernel terminal, easter eggs, music, cube spin |
+| `distros/alpine.erofs` | Alpine root image booted in-browser by Unkernel |
+| `gov.txt` | Tiny joke text file |
 | `404.html` | Custom not-found page |
 | `aria-math.mp3` | Optional background soundtrack |
 | `profile.jpg` | Avatar used by the 3D cube |
@@ -25,6 +27,9 @@ Personal portfolio + blog landing page, served by GitHub Pages at
 - **Blog posts** are read from the Atom feed at
   `https://fitzypopper.dpdns.org/blog/feed.xml` (no API limit), with a GitHub
   contents fallback if the feed is unavailable.
+- **Try Linux** boots an Alpine kernel in the browser with Unkernel (JSPI). The
+  CDN modules and 4 MB image are only fetched when the section nears the view.
+  The host must support HTTP Range requests (GitHub Pages does).
 
 ## Cube spin easter egg
 
@@ -44,15 +49,18 @@ remove those too (or use `?reset`) for a fresh random orientation.
 ## Other easter eggs
 
 Type `cool`, `sudo`, `hello there`, `42`, `party`, `rm -rf`, or `help`; try the
-Konami code; click the footer 10x; scroll very fast. The theme (sun) button is a
-rickroll. All of these are intentional.
+Konami code or click the footer 10x. The theme (sun) button is a rickroll. All
+of these are intentional.
 
 ## Local preview
 
 ```sh
-python3 -m http.server 8000 --directory .
+uvx static-http --port 8000
 # then open http://127.0.0.1:8000/
 ```
+
+`python3 -m http.server` works too, but it does not support Range requests,
+so the Alpine terminal will fail locally.
 
 ## Deploy
 

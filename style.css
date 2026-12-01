@@ -13,7 +13,7 @@
   --max-width: 1080px;
   --transition: 0.15s ease;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
-  --shadow-accent: 0 8px 30px rgba(184, 187, 38, 0.1);
+  --shadow-accent: 0 8px 30px rgba(215, 153, 33, 0.1);
   --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
   --font-body: ui-monospace, "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
 }
@@ -66,7 +66,7 @@ img { max-width: 100%; display: block; }
   left: 16px;
   z-index: 10000;
   background: var(--accent);
-  color: #0d1117;
+  color: var(--bg-primary);
   padding: 10px 16px;
   border-radius: 0;
   font-weight: 700;
@@ -148,7 +148,7 @@ img { max-width: 100%; display: block; }
 
 /* ======================== SECTIONS ======================== */
 section {
-  padding: 100px 24px 60px;
+  padding: 80px 24px 48px;
 }
 
 .section-inner {
@@ -710,7 +710,7 @@ section {
 .loading-spinner {
   grid-column: 1 / -1;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   padding: 40px;
   font-size: 0.95rem;
 }
@@ -776,31 +776,6 @@ section {
   border-color: var(--accent-dim);
   background: var(--bg-card-hover);
   opacity: 1;
-}
-
-/* ======================== SECRET SECTION ======================== */
-.secret-section {
-  display: none;
-  background: var(--bg-secondary);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  text-align: center;
-  animation: fadeIn 0.5s ease;
-}
-
-.secret-section.revealed {
-  display: block;
-}
-
-.secret-text {
-  color: var(--accent);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ======================== THEME TOGGLE ======================== */
@@ -1078,7 +1053,7 @@ footer {
   }
 
   section {
-    padding: 70px 20px 40px;
+    padding: 56px 20px 32px;
   }
 }
 
@@ -1210,4 +1185,16 @@ footer {
 
 #unkernel-terminal .xterm-viewport {
   background: var(--bg-card) !important;
+}
+
+.terminal-hint {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 10px;
+}
+
+.terminal-hint code {
+  color: var(--accent);
+  font-family: inherit;
 }

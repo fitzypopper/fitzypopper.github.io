@@ -66,9 +66,9 @@ async function ghFetch(url) {
 }
 
 const FEATURED_REPOS = [
-  { name: 'ChatCPU', tag: 'Cpu emulator' },
-  { name: 'fitzypopper.github.io', tag: 'Portfolio (You are here)' },
-  { name: 'blog', tag: 'Rants mostly' },
+  { name: 'ChatCPU', tag: 'cpu emulator', desc: 'A 16-bit CPU with RAM, an assembler and Snake, running inside a Python sandbox.' },
+  { name: 'fitzypopper.github.io', tag: 'you are here', desc: 'This very site: terminal-flavoured, hand-tuned, and permanently a work in progress.' },
+  { name: 'blog', tag: 'mostly rants', desc: 'Notes on systems, tinkering, and occasionally yelling at hardware.' },
 ];
 
 // ======================== LANGUAGE COLORS ========================
@@ -144,7 +144,7 @@ async function fetchFeatured() {
         card.rel = 'noopener';
         card.innerHTML = `
           <h3>${escapeHtml(f.name)}</h3>
-          <p>${escapeHtml(f.tag)}</p>
+          <p>${escapeHtml(f.desc || f.tag)}</p>
           <span class="featured-tag">${escapeHtml(f.tag)}</span>
         `;
         grid.appendChild(card);
@@ -316,31 +316,6 @@ function initActiveNav() {
   sections.forEach((section) => observer.observe(section));
 }
 
-// ======================== SKILL BARS ========================
-function initSkillBars() {
-  const fills = document.querySelectorAll('.skill-fill');
-  fills.forEach((el) => {
-    el.style.setProperty('--level', el.dataset.level);
-  });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const bars = entry.target.querySelectorAll('.skill-fill');
-          bars.forEach((bar, i) => {
-            setTimeout(() => bar.classList.add('animated'), i * 80);
-          });
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.2 }
-  );
-
-  document.querySelectorAll('.skill-category').forEach((cat) => observer.observe(cat));
-}
-
 // ======================== REPO WEB ========================
 const FOLLOWED_USERS = [
   'fitzypopper',
@@ -350,7 +325,7 @@ const FOLLOWED_USERS = [
 ];
 
 const USER_COLORS = [
-  '#7ee787',
+  '#d79921',
   '#79c0ff',
   '#d2a8ff',
   '#ffa657',
@@ -533,7 +508,7 @@ async function buildRepoWeb(container) {
     .join('circle')
     .attr('r', (n) => (n.isCenter ? 16 : 7 + Math.min(7, Math.log2(1 + (n.stars || 0)))))
     .attr('fill', (n) => n.color || '#8b949e')
-    .attr('stroke', '#0d1117')
+    .attr('stroke', '#0a0a0a')
     .attr('stroke-width', 2)
     .attr('tabindex', 0)
     .attr('role', 'link')
@@ -840,44 +815,6 @@ function initEasterEggs() {
     });
   }
 
-  let lastScroll = 0;
-  let fastScrollCount = 0;
-  let scrollTicking = false;
-  const secretSection = document.getElementById('secret-section');
-  window.addEventListener('scroll', () => {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    window.requestAnimationFrame(() => {
-      const current = window.scrollY;
-      const scrollSpeed = Math.abs(current - lastScroll);
-      lastScroll = current;
-      if (scrollSpeed > 150) {
-        if (!reduceMotion) {
-          document.body.style.transition = 'transform 0.1s';
-          document.body.style.transform = `rotate(${(Math.random() - 0.5) * 2}deg)`;
-          setTimeout(() => { document.body.style.transform = ''; }, 100);
-        }
-        fastScrollCount++;
-        if (fastScrollCount >= 5 && secretSection) {
-          secretSection.classList.add('revealed');
-          showMsg('You found the secret section!');
-          fastScrollCount = -999;
-        }
-      }
-      scrollTicking = false;
-    });
-  }, { passive: true });
-
-  let tabMsgShown = false;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !tabMsgShown) {
-      tabMsgShown = true;
-    } else if (!document.hidden && tabMsgShown) {
-      showMsg('Welcome back. We missed you.');
-      tabMsgShown = false;
-    }
-  });
-
   let idleTimer = null;
   const aboutSection = document.getElementById('about');
   if (aboutSection) {
@@ -1061,6 +998,7 @@ function initCube() {
 async function initUnkernel() {
   const container = document.getElementById('unkernel-terminal');
   const status = document.getElementById('unkernel-status');
+  const hint = document.getElementById('unkernel-hint');
   if (!container) return;
 
   // Don't pull the kernel image (or the CDN modules) until the section is near
@@ -1107,6 +1045,7 @@ async function initUnkernel() {
 
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
+    container.innerHTML = '';
     term.open(container);
 
     requestAnimationFrame(() => {
@@ -1121,10 +1060,7 @@ async function initUnkernel() {
 
     vm.onOutput((bytes) => term.write(bytes));
     term.onData((data) => vm.write(data));
-
-    setTimeout(() => {
-      vm.write('\n');
-    }, 1000);
+    if (hint) hint.hidden = false;
 
     // Let the wheel scroll the page while there is still page left;
     // at the page edges the terminal keeps its own scrollback.
@@ -1157,7 +1093,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNav();
   initScrollNav();
   initActiveNav();
-  initSkillBars();
   initRickroll();
   initEasterEggs();
   fetchFeatured();
