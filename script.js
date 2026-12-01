@@ -1063,8 +1063,21 @@ async function initUnkernel() {
   const status = document.getElementById('unkernel-status');
   if (!container) return;
 
+  // Don't pull the kernel image (or the CDN modules) until the section is near
+  if ('IntersectionObserver' in window) {
+    await new Promise((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          resolve();
+        }
+      }, { rootMargin: '400px' });
+      observer.observe(document.getElementById('try-linux') || container);
+    });
+  }
+
   if (typeof WebAssembly.Suspending === 'undefined') {
-    container.innerHTML = '<p style="padding:20px;color:var(--text-secondary);font-family:var(--font-mono);">Your browser does not support JSPI. Use Chrome/Edge 137+, Firefox 153+, or Safari 27+.</p>';
+    container.innerHTML = '<p style="padding:20px;color:var(--text-primary);font-family:var(--font-mono);">Your browser does not support JSPI. Use Chrome/Edge 137+, Firefox 153+, or Safari 27+.</p>';
     if (status) status.style.display = 'none';
     return;
   }
@@ -1088,24 +1101,40 @@ async function initUnkernel() {
         cursor: '#d79921',
       },
       scrollback: 1000,
+      convertEol: true,
+      rows: 20,
     });
+
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
     term.open(container);
-    fitAddon.fit();
+
+    requestAnimationFrame(() => {
+      fitAddon.fit();
+    });
+
+    term.writeln('[33m[ system ] Booting Alpine on Unkernel...[0m');
+    term.writeln('[90m[ system ] This takes a few seconds if emulating ARM64.[0m');
+    term.writeln('');
 
     const vm = await createKernel({ distro: '/distros/alpine.erofs' });
 
     vm.onOutput((bytes) => term.write(bytes));
     term.onData((data) => vm.write(data));
 
-    const ro = new ResizeObserver(() => fitAddon.fit());
+    setTimeout(() => {
+      vm.write('\n');
+    }, 1000);
+
+    const ro = new ResizeObserver(() => {
+      fitAddon.fit();
+    });
     ro.observe(container);
 
     if (status) status.style.display = 'none';
   } catch (err) {
     console.error('Unkernel boot failed:', err);
-    container.innerHTML = '<p style="padding:20px;color:var(--text-secondary);font-family:var(--font-mono);">Failed to boot. Open the console for details.</p>';
+    container.innerHTML = '<p style="padding:20px;color:var(--text-primary);font-family:var(--font-mono);">Failed to boot. Range requests may be unsupported on this host. See console for details.</p>';
     if (status) status.style.display = 'none';
   }
 }
